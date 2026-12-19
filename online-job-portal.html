@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JobKhuji - Find Your Dream Career</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome for clean icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#312e81',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-600 selection:text-white flex flex-col min-h-screen">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Navigation Bar -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Brand Logo -->
+                <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchView('all')">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-500 flex items-center justify-center text-white shadow-md shadow-brand-500/20">
+                        <i class="fa-solid fa-briefcase text-base"></i>
+                    </div>
+                    <span class="text-xl font-extrabold tracking-tight text-slate-900">Job<span class="text-brand-600">Khuji</span></span>
+                </div>
+
+                <!-- Desktop Navigation Links -->
+                <nav class="hidden md:flex items-center gap-1">
+                    <button id="nav-find" onclick="switchView('all')" class="px-4 py-2 rounded-lg text-sm font-semibold text-brand-600 bg-brand-50 transition-colors">
+                        Find Jobs
+                    </button>
+                    <button id="nav-companies" onclick="switchView('companies')" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">
+                        Companies
+                    </button>
+                    <button id="nav-saved" onclick="switchView('saved')" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors flex items-center gap-2">
+                        <span>Saved Jobs</span>
+                        <span id="saved-badge" class="px-2 py-0.5 text-xs font-bold rounded-full bg-slate-200 text-slate-700 transition-all">0</span>
+                    </button>
+                </nav>
+
+                <!-- Action Buttons -->
+                <div class="flex items-center gap-3">
+                    <!-- Mobile Saved Button -->
+                    <button onclick="switchView('saved')" class="md:hidden relative p-2 text-slate-600 hover:text-brand-600 rounded-lg hover:bg-slate-100 transition">
+                        <i class="fa-regular fa-bookmark text-lg"></i>
+                        <span id="mobile-saved-badge" class="absolute -top-0.5 -right-0.5 w-4 h-4 text-[10px] font-bold flex items-center justify-center rounded-full bg-brand-600 text-white">0</span>
+                    </button>
+
+                    <button onclick="openPostJobModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 active:scale-[0.98] shadow-sm shadow-brand-600/20 transition-all">
+                        <i class="fa-solid fa-plus text-xs"></i>
+                        <span>Post a Job</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero & Search Section -->
+    <section id="hero-section" class="relative bg-gradient-to-b from-indigo-50/80 via-white to-slate-50 pt-10 pb-12 border-b border-slate-200/60">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-8">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-brand-100 text-brand-700 mb-4">
+                    <span class="w-2 h-2 rounded-full bg-brand-600 animate-pulse"></span>
+                    Over 1,200+ active tech & creative opportunities
+                </span>
+                <h1 class="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight mb-4">
+                    Discover your next big <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-600 to-violet-600">career move</span>
+                </h1>
+                <p class="text-base sm:text-lg text-slate-600">
+                    Connect with top-tier companies, innovative startups, and remote-first teams hiring right now.
+                </p>
+            </div>
+
+            <!-- Interactive Search & Filter Bar -->
+            <div class="max-w-5xl mx-auto bg-white p-3 sm:p-4 rounded-2xl shadow-lg shadow-slate-200/60 border border-slate-200/80">
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                    <!-- Keyword Input -->
+                    <div class="md:col-span-5 relative flex items-center">
+                        <i class="fa-solid fa-magnifying-glass text-slate-400 absolute left-3.5"></i>
+                        <input type="text" id="search-keyword" placeholder="Job title, skills, or company..." 
+                            class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition">
+                    </div>
+
+                    <!-- Location Input -->
+                    <div class="md:col-span-4 relative flex items-center">
+                        <i class="fa-solid fa-location-dot text-slate-400 absolute left-3.5"></i>
+                        <input type="text" id="search-location" placeholder="City, country, or 'Remote'..." 
+                            class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition">
+                    </div>
+
+                    <!-- Search Button -->
+                    <div class="md:col-span-3">
+                        <button onclick="applyFilters()" class="w-full h-full py-3 px-6 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm rounded-xl transition flex items-center justify-center gap-2 shadow-sm">
+                            <span>Search Jobs</span>
+                            <i class="fa-solid fa-arrow-right text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Secondary Filter Pills -->
+                <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider mr-1">Filters:</span>
+                        
+                        <!-- Category Dropdown -->
+                        <select id="filter-category" onchange="applyFilters()" class="px-3 py-1.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500 cursor-pointer">
+                            <option value="All">All Categories</option>
+                            <option value="Software Engineering">Software Engineering</option>
+                            <option value="Design">Design</option>
+                            <option value="Marketing">Marketing</option>
+                            <option value="Data Science">Data Science</option>
+                            <option value="Finance">Finance</option>
+                        </select>
+
+                        <!-- Job Type Dropdown -->
+                        <select id="filter-type" onchange="applyFilters()" class="px-3 py-1.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500 cursor-pointer">
+                            <option value="All">All Job Types</option>
+                            <option value="Full-time">Full-time</option>
+                            <option value="Part-time">Part-time</option>
+                            <option value="Remote">Remote</option>
+                            <option value="Contract">Contract</option>
+                        </select>
+                    </div>
+
+                    <button onclick="resetFilters()" class="text-xs font-medium text-brand-600 hover:text-brand-700 hover:underline">
+                        Reset all filters
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- View Header & Tabs -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div>
+                <h2 id="view-title" class="text-xl sm:text-2xl font-bold text-slate-900">Featured Opportunities</h2>
+                <p id="view-subtitle" class="text-sm text-slate-500 mt-0.5">Showing <span id="job-count" class="font-semibold text-slate-800">0</span> open roles matching your preferences</p>
+            </div>
+
+            <!-- Mobile / Quick View Switcher -->
+            <div class="inline-flex p-1 bg-slate-200/70 rounded-xl self-start">
+                <button id="tab-all" onclick="switchView('all')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition">
+                    All Jobs
+                </button>
+                <button id="tab-saved" onclick="switchView('saved')" class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition">
+                    Saved (<span id="tab-saved-count">0</span>)
+                </button>
+                <button id="tab-applied" onclick="switchView('applied')" class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition">
+                    Applied (<span id="tab-applied-count">0</span>)
+                </button>
+            </div>
+        </div>
+
+        <!-- Jobs Listing Grid -->
+        <div id="jobs-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <!-- Job Cards injected dynamically via JS -->
+        </div>
+
+        <!-- Companies Showcase View (Hidden by default) -->
+        <div id="companies-grid" class="hidden grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            <!-- Company Cards injected dynamically via JS -->
+        </div>
+
+        <!-- Empty State (Hidden by default) -->
+        <div id="empty-state" class="hidden flex-col items-center justify-center text-center py-16 px-4 bg-white rounded-2xl border border-slate-200/80 shadow-sm">
+            <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center text-2xl mb-4">
+                <i class="fa-solid fa-folder-open"></i>
+            </div>
+            <h3 id="empty-title" class="text-lg font-bold text-slate-900 mb-1">No matching jobs found</h3>
+            <p id="empty-desc" class="text-sm text-slate-500 max-w-md mb-6">
+                We couldn't find any positions matching your current search criteria. Try adjusting your keywords or clearing filters.
+            </p>
+            <button onclick="resetFilters()" class="px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold rounded-xl transition">
+                Clear Search & Filters
+            </button>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-2">
+                <div class="w-7 h-7 rounded-lg bg-brand-600 flex items-center justify-center text-white text-xs">
+                    <i class="fa-solid fa-briefcase"></i>
+                </div>
+                <span class="text-base font-bold text-slate-900">JobKhuji</span>
+                <span class="text-xs text-slate-400 ml-2">© 2026 All rights reserved.</span>
+            </div>
+            <div class="flex gap-6 text-xs font-medium text-slate-500">
+                <a href="#" onclick="event.preventDefault(); switchView('all')" class="hover:text-brand-600 transition">Browse Jobs</a>
+                <a href="#" onclick="event.preventDefault(); switchView('companies')" class="hover:text-brand-600 transition">Top Companies</a>
+                <a href="#" onclick="event.preventDefault(); openPostJobModal()" class="hover:text-brand-600 transition">For Employers</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: JOB DETAILS & APPLICATION MODAL                              -->
+    <!-- ===================================================================== -->
+    <div id="job-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm overflow-y-auto">
+        <div class="bg-white w-full max-w-3xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-8 transform transition-all" onclick="event.stopPropagation()">
+            <!-- Modal Header -->
+            <div class="p-6 sm:p-7 border-b border-slate-100 flex items-start justify-between gap-4 bg-slate-50/70">
+                <div class="flex items-center gap-4">
+                    <div id="modal-logo" class="w-14 h-14 rounded-2xl flex items-center justify-center text-white font-bold text-xl shadow-sm shrink-0">
+                        <!-- Company Initials -->
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h3 id="modal-title" class="text-xl sm:text-2xl font-bold text-slate-900">Job Title</h3>
+                            <span id="modal-applied-badge" class="hidden px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">
+                                <i class="fa-solid fa-check mr-1"></i>Applied
+                            </span>
+                        </div>
+                        <p class="text-sm font-medium text-slate-600 mt-1">
+                            <span id="modal-company" class="text-slate-900 font-semibold">Company</span> • 
+                            <span id="modal-location">Location</span>
+                        </p>
+                    </div>
+                </div>
+                <button onclick="closeJobModal()" class="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 rounded-xl transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body (Scrollable) -->
+            <div class="p-6 sm:p-7 max-h-[75vh] overflow-y-auto space-y-6">
+                <!-- Key Highlights Grid -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 bg-slate-50 rounded-xl border border-slate-200/60">
+                    <div>
+                        <span class="text-xs text-slate-400 block">Salary Range</span>
+                        <span id="modal-salary" class="text-sm font-bold text-slate-900">$120k - $150k</span>
+                    </div>
+                    <div>
+                        <span class="text-xs text-slate-400 block">Job Type</span>
+                        <span id="modal-type" class="text-sm font-semibold text-brand-600">Full-time</span>
+                    </div>
+                    <div>
+                        <span class="text-xs text-slate-400 block">Category</span>
+                        <span id="modal-category" class="text-sm font-semibold text-slate-800">Engineering</span>
+                    </div>
+                    <div>
+                        <span class="text-xs text-slate-400 block">Posted</span>
+                        <span id="modal-posted" class="text-sm font-medium text-slate-700">2 days ago</span>
+                    </div>
+                </div>
+
+                <!-- Description -->
+                <div>
+                    <h4 class="text-base font-bold text-slate-900 mb-2">About the Role</h4>
+                    <p id="modal-description" class="text-sm text-slate-600 leading-relaxed"></p>
+                </div>
+
+                <!-- Requirements -->
+                <div>
+                    <h4 class="text-base font-bold text-slate-900 mb-2">Key Requirements</h4>
+                    <ul id="modal-requirements" class="list-disc list-inside text-sm text-slate-600 space-y-1.5"></ul>
+                </div>
+
+                <!-- Benefits -->
+                <div>
+                    <h4 class="text-base font-bold text-slate-900 mb-2">Perks & Benefits</h4>
+                    <div id="modal-benefits" class="flex flex-wrap gap-2"></div>
+                </div>
+
+                <hr class="border-slate-200">
+
+                <!-- Application Section -->
+                <div id="application-section">
+                    <h4 class="text-lg font-bold text-slate-900 mb-1">Apply for this Position</h4>
+                    <p class="text-xs text-slate-500 mb-4">Submit your details below and the hiring team will get back to you shortly.</p>
+
+                    <!-- Application Form -->
+                    <form id="apply-form" onsubmit="handleApplicationSubmit(event)" class="space-y-4">
+                        <input type="hidden" id="apply-job-id">
+                        
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Full Name *</label>
+                                <input type="text" id="applicant-name" required placeholder="e.g. Tanvir Ahmed"
+                                    class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Email Address *</label>
+                                <input type="email" id="applicant-email" required placeholder="tanvir@example.com"
+                                    class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Portfolio / LinkedIn URL</label>
+                                <input type="url" id="applicant-portfolio" placeholder="https://linkedin.com/in/username"
+                                    class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Resume / CV (PDF, DOCX) *</label>
+                                <label class="flex items-center justify-between px-3.5 py-2.5 bg-slate-50 border border-dashed border-slate-300 hover:border-brand-500 rounded-xl text-sm cursor-pointer transition">
+                                    <span id="resume-filename" class="text-slate-500 truncate text-xs">Choose file to upload...</span>
+                                    <span class="text-xs font-semibold text-brand-600 bg-brand-50 px-2 py-0.5 rounded">Browse</span>
+                                    <input type="file" id="applicant-resume" accept=".pdf,.doc,.docx" class="hidden" onchange="updateFileName(this)">
+                                </label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Cover Note</label>
+                            <textarea id="applicant-note" rows="3" placeholder="Briefly tell us why you're a great fit for this role..."
+                                class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white"></textarea>
+                        </div>
+
+                        <div class="flex items-center justify-end gap-3 pt-2">
+                            <button type="button" onclick="closeJobModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+                                Cancel
+                            </button>
+                            <button type="submit" class="px-6 py-2.5 rounded-xl text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 shadow-md shadow-brand-600/20 transition flex items-center gap-2">
+                                <span>Submit Application</span>
+                                <i class="fa-solid fa-paper-plane text-xs"></i>
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Instant Confirmation State (Shown after applying) -->
+                    <div id="apply-confirmation" class="hidden p-5 rounded-2xl bg-emerald-50 border border-emerald-200 text-center">
+                        <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-3 text-xl">
+                            <i class="fa-solid fa-circle-check"></i>
+                        </div>
+                        <h5 class="text-base font-bold text-emerald-900">Application Submitted Successfully!</h5>
+                        <p class="text-xs text-emerald-700 mt-1 max-w-md mx-auto">
+                            Your profile has been sent to the recruiting team. You can track your applied jobs anytime in the "Applied" tab.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: POST A NEW JOB MODAL                                         -->
+    <!-- ===================================================================== -->
+    <div id="post-job-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm overflow-y-auto">
+        <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-8" onclick="event.stopPropagation()">
+            <div class="p-6 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+                <div>
+                    <h3 class="text-xl font-bold text-slate-900">Post a New Job</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Publish a new opening directly to the JobKhuji live feed.</p>
+                </div>
+                <button onclick="closePostJobModal()" class="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 rounded-xl transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <form id="post-job-form" onsubmit="handlePostJobSubmit(event)" class="p-6 max-h-[80vh] overflow-y-auto space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Job Title *</label>
+                        <input type="text" id="post-title" required placeholder="e.g. Senior React Developer"
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Company Name *</label>
+                        <input type="text" id="post-company" required placeholder="e.g. Pathao Tech"
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Category *</label>
+                        <select id="post-category" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
+                            <option value="Software Engineering">Software Engineering</option>
+                            <option value="Design">Design</option>
+                            <option value="Marketing">Marketing</option>
+                            <option value="Data Science">Data Science</option>
+                            <option value="Finance">Finance</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Job Type *</label>
+                        <select id="post-type" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
+                            <option value="Full-time">Full-time</option>
+                            <option value="Part-time">Part-time</option>
+                            <option value="Remote">Remote</option>
+                            <option value="Contract">Contract</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Location *</label>
+                        <input type="text" id="post-location" required placeholder="e.g. Dhaka / Remote"
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Salary Range *</label>
+                        <input type="text" id="post-salary" required placeholder="e.g. $90k - $120k / yr"
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Skills / Tags (comma separated) *</label>
+                        <input type="text" id="post-tags" required placeholder="e.g. React, TypeScript, Tailwind"
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Job Description *</label>
+                    <textarea id="post-description" rows="3" required placeholder="Describe the responsibilities, team culture, and impact..."
+                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Key Requirements (one per line)</label>
+                    <textarea id="post-requirements" rows="3" placeholder="3+ years experience in frontend development&#10;Strong understanding of REST APIs&#10;Excellent communication skills"
+                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white"></textarea>
+                </div>
+
+                <div class="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closePostJobModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+                        Cancel
+                    </button>
+                    <button type="submit" class="px-6 py-2.5 rounded-xl text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 shadow-md shadow-brand-600/20 transition">
+                        Publish Job Listing
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- APPLICATION LOGIC (JAVASCRIPT)                                        -->
+    <!-- ===================================================================== -->
+    <script>
+        // Pre-loaded diverse sample job listings
+        let jobsData = [
+            {
+                id: 101,
+                title: "Senior Frontend Engineer",
+                company: "NexaCloud Systems",
+                logoBg: "bg-indigo-600",
+                initials: "NC",
+                location: "Remote (Global)",
+                type: "Remote",
+                category: "Software Engineering",
+                salary: "$130k - $165k",
+                posted: "2 hours ago",
+                tags: ["React", "TypeScript", "Tailwind CSS", "Next.js"],
+                description: "We are looking for a Senior Frontend Engineer to architect and build highly responsive, accessible web applications for our cloud observability platform. You will collaborate closely with product designers and backend engineers to ship seamless user experiences.",
+                requirements: [
+                    "4+ years of production experience with React and TypeScript",
+                    "Deep understanding of modern CSS, performance optimization, and state management",
+                    "Experience designing reusable UI component libraries",
+                    "Strong product sense and attention to micro-interactions"
+                ],
+                benefits: ["100% Remote Work", "Health & Dental Insurance", "$2,000 Home Office Stipend", "Unlimited PTO", "Annual Equity Refresh"]
+            },
+            {
+                id: 102,
+                title: "Product Designer (UI/UX)",
+                company: "PixelCraft Studio",
+                logoBg: "bg-rose-500",
+                initials: "PC",
+                location: "Bengaluru, India",
+                type: "Full-time",
+                category: "Design",
+                salary: "₹18L - ₹26L",
+                posted: "1 day ago",
+                tags: ["Figma", "Design Systems", "Prototyping", "User Research"],
+                description: "Join our award-winning design team to shape next-generation fintech and SaaS products. You will own the end-to-end design process from user discovery and wireframing to interactive prototypes and developer handoff.",
+                requirements: [
+                    "3+ years of experience designing web and mobile applications",
+                    "Mastery of Figma, auto-layout, variables, and interactive prototyping",
+                    "A strong portfolio demonstrating problem-solving and visual craft",
+                    "Ability to conduct user interviews and translate insights into UI"
+                ],
+                benefits: ["Hybrid Work Model", "MacBook Pro M3", "Learning & Conference Budget", "Comprehensive Health Cover"]
+            },
+            {
+                id: 103,
+                title: "Lead Data Scientist",
+                company: "QuantMetrics AI",
+                logoBg: "bg-emerald-600",
+                initials: "QM",
+                location: "London, UK",
+                type: "Full-time",
+                category: "Data Science",
+                salary: "£95k - £120k",
+                posted: "2 days ago",
+                tags: ["Python", "PyTorch", "SQL", "LLMs"],
+                description: "QuantMetrics AI builds predictive analytics tools for enterprise supply chains. As Lead Data Scientist, you will develop machine learning models that forecast demand anomalies and automate logistics decisions at scale.",
+                requirements: [
+                    "MSc or PhD in Computer Science, Statistics, or related quantitative field",
+                    "Strong proficiency in Python, PyTorch/TensorFlow, and SQL",
+                    "Experience deploying ML models into production cloud environments",
+                    "Excellent storytelling skills with data"
+                ],
+                benefits: ["Visa Sponsorship", "28 Days Paid Leave", "Pension Matching", "Gym & Wellness Allowance"]
+            },
+            {
+                id: 104,
+                title: "Growth Marketing Manager",
+                company: "Veloce Commerce",
+                logoBg: "bg-amber-500",
+                initials: "VC",
+                location: "Dhaka, Bangladesh",
+                type: "Full-time",
+                category: "Marketing",
+                salary: "৳120k - ৳160k / mo",
+                posted: "3 days ago",
+                tags: ["SEO/SEM", "Performance Ads", "Analytics", "Content Strategy"],
+                description: "Drive customer acquisition and retention across South Asia's fastest-growing D2C e-commerce platform. You will manage multi-channel paid campaigns, optimize conversion funnels, and run rapid growth experiments.",
+                requirements: [
+                    "3+ years in digital growth marketing or performance marketing",
+                    "Hands-on expertise with Meta Ads, Google Ads, and GA4",
+                    "Data-driven mindset with strong A/B testing discipline",
+                    "Proven track record of scaling ROAS and reducing CAC"
+                ],
+                benefits: ["Performance Bonuses", "Free Lunch & Snacks", "Festival Bonuses", "Health Insurance"]
+            },
+            {
+                id: 105,
+                title: "Senior Financial Analyst",
+                company: "ApexFin Capital",
+                logoBg: "bg-sky-600",
+                initials: "AF",
+                location: "New York, USA",
+                type: "Contract",
+                category: "Finance",
+                salary: "$75 - $95 / hr",
+                posted: "4 days ago",
+                tags: ["Financial Modeling", "FP&A", "Excel", "Valuation"],
+                description: "Support our corporate development team with M&A due diligence, quarterly forecasting, and strategic revenue modeling for high-growth SaaS portfolio companies.",
+                requirements: [
+                    "4+ years in investment banking, corporate finance, or FP&A",
+                    "Advanced financial modeling and valuation expertise",
+                    "CFA or CPA certification is a strong plus",
+                    "Ability to work autonomously in a fast-paced environment"
+                ],
+                benefits: ["Flexible Contract Hours", "Remote Option", "Contract Renewal Potential"]
+            },
+            {
+                id: 106,
+                title: "Backend Distributed Systems Engineer",
+                company: "StreamLine Core",
+                logoBg: "bg-violet-600",
+                initials: "SL",
+                location: "Remote (APAC / EU)",
+                type: "Part-time",
+                category: "Software Engineering",
+                salary: "$70k - $90k",
+                posted: "5 days ago",
+                tags: ["Go", "Kubernetes", "PostgreSQL", "Kafka"],
+                description: "Help us scale our real-time event streaming infrastructure processing over 500,000 messages per second. Ideal for senior engineers seeking a flexible 25-hour/week commitment.",
+                requirements: [
+                    "Strong experience with Go (Golang) or Rust in production",
+                    "Deep knowledge of PostgreSQL indexing, Kafka, and Docker/K8s",
+                    "Experience debugging latency bottlenecks in distributed systems"
+                ],
+                benefits: ["Flexible 25hr/week Schedule", "Async-First Culture", "Paid Retreats"]
+            }
+        ];
+
+        // State Management (persisted in localStorage)
+        let savedJobIds = JSON.parse(localStorage.getItem('jobkhuji_saved')) || [101];
+        let appliedJobIds = JSON.parse(localStorage.getItem('jobkhuji_applied')) || [];
+        let currentView = 'all'; // 'all' | 'saved' | 'applied' | 'companies'
+
+        // Initialize App on Load
+        document.addEventListener('DOMContentLoaded', () => {
+            updateCounters();
+            renderJobs();
+
+            // Enable live search on typing
+            document.getElementById('search-keyword').addEventListener('input', applyFilters);
+            document.getElementById('search-location').addEventListener('input', applyFilters);
+
+            // Close modals on Escape key or backdrop click
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeJobModal();
+                    closePostJobModal();
+                }
+            });
+            document.getElementById('job-modal').addEventListener('click', closeJobModal);
+            document.getElementById('post-job-modal').addEventListener('click', closePostJobModal);
+        });
+
+        // Switch Navigation Views
+        function switchView(view) {
+            currentView = view;
+            
+            // Update Top Nav Active States
+            const navButtons = {
+                all: document.getElementById('nav-find'),
+                companies: document.getElementById('nav-companies'),
+                saved: document.getElementById('nav-saved')
+            };
+
+            Object.entries(navButtons).forEach(([key, btn]) => {
+                if (!btn) return;
+                if (key === view) {
+                    btn.className = "px-4 py-2 rounded-lg text-sm font-semibold text-brand-600 bg-brand-50 transition-colors flex items-center gap-2";
+                } else {
+                    btn.className = "px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors flex items-center gap-2";
+                }
+            });
+
+            // Update Quick Tabs Active States
+            ['all', 'saved', 'applied'].forEach(tab => {
+                const el = document.getElementById(`tab-${tab}`);
+                if (!el) return;
+                if (tab === view) {
+                    el.className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition";
+                } else {
+                    el.className = "px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition";
+                }
+            });
+
+            const jobsGrid = document.getElementById('jobs-grid');
+            const companiesGrid = document.getElementById('companies-grid');
+            const heroSection = document.getElementById('hero-section');
+
+            if (view === 'companies') {
+                heroSection.classList.add('hidden');
+                jobsGrid.classList.add('hidden');
+                document.getElementById('empty-state').classList.add('hidden');
+                companiesGrid.classList.remove('hidden');
+                companiesGrid.classList.add('grid');
+                document.getElementById('view-title').textContent = "Top Hiring Companies";
+                document.getElementById('view-subtitle').innerHTML = `Explore <span class="font-semibold text-slate-800">${getUniqueCompanies().length}</span> innovative organizations actively recruiting`;
+                renderCompanies();
+            } else {
+                heroSection.classList.remove('hidden');
+                companiesGrid.classList.add('hidden');
+                companiesGrid.classList.remove('grid');
+                
+                if (view === 'saved') {
+                    document.getElementById('view-title').textContent = "Your Saved Jobs";
+                } else if (view === 'applied') {
+                    document.getElementById('view-title').textContent = "Applied Positions";
+                } else {
+                    document.getElementById('view-title').textContent = "Featured Opportunities";
+                }
+                renderJobs();
+            }
+        }
+
+        // Filter & Render Jobs
+        function applyFilters() {
+            if (currentView === 'companies') {
+                switchView('all');
+                return;
+            }
+            renderJobs();
+        }
+
+        function resetFilters() {
+            document.getElementById('search-keyword').value = '';
+            document.getElementById('search-location').value = '';
+            document.getElementById('filter-category').value = 'All';
+            document.getElementById('filter-type').value = 'All';
+            switchView('all');
+        }
+
+        function renderJobs() {
+            const keyword = document.getElementById('search-keyword').value.trim().toLowerCase();
+            const location = document.getElementById('search-location').value.trim().toLowerCase();
+            const category = document.getElementById('filter-category').value;
+            const type = document.getElementById('filter-type').value;
+
+            const filteredJobs = jobsData.filter(job => {
+                // View Filter
+                if (currentView === 'saved' && !savedJobIds.includes(job.id)) return false;
+                if (currentView === 'applied' && !appliedJobIds.includes(job.id)) return false;
+
+                // Keyword Match (Title, Company, Tags)
+                const matchesKeyword = !keyword || 
+                    job.title.toLowerCase().includes(keyword) ||
+                    job.company.toLowerCase().includes(keyword) ||
+                    job.tags.some(t => t.toLowerCase().includes(keyword));
+
+                // Location Match
+                const matchesLocation = !location || job.location.toLowerCase().includes(location);
+
+                // Category & Type Match
+                const matchesCategory = category === 'All' || job.category === category;
+                const matchesType = type === 'All' || job.type === type;
+
+                return matchesKeyword && matchesLocation && matchesCategory && matchesType;
+            });
+
+            const grid = document.getElementById('jobs-grid');
+            const emptyState = document.getElementById('empty-state');
+            
+            document.getElementById('view-subtitle').innerHTML = `Showing <span class="font-semibold text-slate-800">${filteredJobs.length}</span> open roles matching your preferences`;
+
+            if (filteredJobs.length === 0) {
+                grid.innerHTML = '';
+                grid.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                emptyState.classList.add('flex');
+
+                // Custom empty message based on view
+                if (currentView === 'saved') {
+                    document.getElementById('empty-title').textContent = "No saved jobs yet";
+                    document.getElementById('empty-desc').textContent = "Click the bookmark icon on any job card to save it here for quick access later.";
+                } else if (currentView === 'applied') {
+                    document.getElementById('empty-title').textContent = "No applications submitted yet";
+                    document.getElementById('empty-desc').textContent = "Explore open roles and submit your first application to track your progress here.";
+                } else {
+                    document.getElementById('empty-title').textContent = "No matching jobs found";
+                    document.getElementById('empty-desc').textContent = "We couldn't find any positions matching your current search criteria. Try adjusting your keywords or clearing filters.";
+                }
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            emptyState.classList.remove('flex');
+            grid.classList.remove('hidden');
+
+            grid.innerHTML = filteredJobs.map(job => {
+                const isSaved = savedJobIds.includes(job.id);
+                const isApplied = appliedJobIds.includes(job.id);
+
+                return `
+                <article class="group bg-white rounded-2xl p-5 border border-slate-200/90 hover:border-brand-500/50 shadow-sm hover:shadow-xl hover:shadow-slate-200/50 transition-all duration-200 flex flex-col justify-between">
+                    <div>
+                        <!-- Top Row: Logo, Company, Bookmark -->
+                        <div class="flex items-start justify-between gap-3 mb-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-12 h-12 rounded-xl ${job.logoBg} text-white font-bold text-base flex items-center justify-center shadow-sm shrink-0">
+                                    ${job.initials}
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-slate-900 group-hover:text-brand-600 transition-colors line-clamp-1 cursor-pointer" onclick="openJobModal(${job.id})">
+                                        ${job.title}
+                                    </h3>
+                                    <p class="text-xs font-medium text-slate-500">${job.company}</p>
+                                </div>
+                            </div>
+
+                            <button onclick="toggleSaveJob(${job.id})" title="${isSaved ? 'Remove from saved' : 'Save job'}"
+                                class="p-2 rounded-xl border ${isSaved ? 'bg-brand-50 border-brand-200 text-brand-600' : 'bg-slate-50 border-slate-200/70 text-slate-400 hover:text-slate-700'} transition">
+                                <i class="${isSaved ? 'fa-solid' : 'fa-regular'} fa-bookmark text-sm"></i>
+                            </button>
+                        </div>
+
+                        <!-- Badges: Type, Location, Applied Status -->
+                        <div class="flex flex-wrap items-center gap-2 mb-4">
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700">
+                                ${job.type}
+                            </span>
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 flex items-center gap-1">
+                                <i class="fa-solid fa-location-dot text-[10px] text-slate-400"></i>
+                                ${job.location}
+                            </span>
+                            ${isApplied ? `
+                                <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/60 flex items-center gap-1">
+                                    <i class="fa-solid fa-circle-check text-[10px]"></i> Applied
+                                </span>
+                            ` : ''}
+                        </div>
+
+                        <!-- Skill Tags -->
+                        <div class="flex flex-wrap gap-1.5 mb-5">
+                            ${job.tags.slice(0, 4).map(tag => `
+                                <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-50 text-slate-600 border border-slate-200/70">
+                                    ${tag}
+                                </span>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <!-- Card Footer: Salary & Action -->
+                    <div class="pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+                        <div>
+                            <span class="text-sm font-extrabold text-slate-900 block">${job.salary}</span>
+                            <span class="text-[11px] text-slate-400">${job.posted}</span>
+                        </div>
+                        <button onclick="openJobModal(${job.id})" 
+                            class="px-4 py-2 rounded-xl text-xs font-semibold ${isApplied ? 'bg-slate-100 text-slate-700 hover:bg-slate-200' : 'bg-brand-600 text-white hover:bg-brand-700 shadow-sm shadow-brand-600/20'} transition">
+                            ${isApplied ? 'View Details' : 'Apply Now'}
+                        </button>
+                    </div>
+                </article>
+                `;
+            }).join('');
+        }
+
+        // Render Companies Directory View
+        function getUniqueCompanies() {
+            const map = new Map();
+            jobsData.forEach(job => {
+                if (!map.has(job.company)) {
+                    map.set(job.company, {
+                        name: job.company,
+                        initials: job.initials,
+                        logoBg: job.logoBg,
+                        location: job.location,
+                        category: job.category,
+                        openRoles: 1
+                    });
+                } else {
+                    map.get(job.company).openRoles += 1;
+                }
+            });
+            return Array.from(map.values());
+        }
+
+        function renderCompanies() {
+            const companies = getUniqueCompanies();
+            const grid = document.getElementById('companies-grid');
+            
+            grid.innerHTML = companies.map(comp => `
+                <div class="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-4 mb-4">
+                            <div class="w-14 h-14 rounded-2xl ${comp.logoBg} text-white font-bold text-xl flex items-center justify-center shadow-sm">
+                                ${comp.initials}
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-bold text-slate-900">${comp.name}</h3>
+                                <p class="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
+                                    <i class="fa-solid fa-location-dot text-slate-400"></i> ${comp.location}
+                                </p>
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-600 mb-4">
+                            Leading innovator in <span class="font-semibold text-slate-800">${comp.category}</span> building scalable solutions for global teams.
+                        </p>
+                    </div>
+                    <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+                        <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700">
+                            ${comp.openRoles} Open ${comp.openRoles === 1 ? 'Role' : 'Roles'}
+                        </span>
+                        <button onclick="filterByCompany('${comp.name.replace(/'/g, "\\'")}')" class="text-xs font-semibold text-brand-600 hover:text-brand-700 flex items-center gap-1">
+                            View Jobs <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterByCompany(companyName) {
+            document.getElementById('search-keyword').value = companyName;
+            switchView('all');
+        }
+
+        // Toggle Save / Bookmark Job
+        function toggleSaveJob(id) {
+            const index = savedJobIds.indexOf(id);
+            if (index > -1) {
+                savedJobIds.splice(index, 1);
+                showToast('Removed job from saved list', 'info');
+            } else {
+                savedJobIds.push(id);
+                showToast('Job saved to your bookmarks!', 'success');
+            }
+            localStorage.setItem('jobkhuji_saved', JSON.stringify(savedJobIds));
+            updateCounters();
+            renderJobs();
+        }
+
+        function updateCounters() {
+            document.getElementById('saved-badge').textContent = savedJobIds.length;
+            document.getElementById('mobile-saved-badge').textContent = savedJobIds.length;
+            document.getElementById('tab-saved-count').textContent = savedJobIds.length;
+            document.getElementById('tab-applied-count').textContent = appliedJobIds.length;
+        }
+
+        // =====================================================================
+        // JOB DETAILS & APPLICATION MODAL LOGIC
+        // =====================================================================
+        function openJobModal(jobId) {
+            const job = jobsData.find(j => j.id === jobId);
+            if (!job) return;
+
+            const isApplied = appliedJobIds.includes(job.id);
+
+            // Populate Modal Data
+            const logoEl = document.getElementById('modal-logo');
+            logoEl.className = `w-14 h-14 rounded-2xl ${job.logoBg} flex items-center justify-center text-white font-bold text-xl shadow-sm shrink-0`;
+            logoEl.textContent = job.initials;
+
+            document.getElementById('modal-title').textContent = job.title;
+            document.getElementById('modal-company').textContent = job.company;
+            document.getElementById('modal-location').textContent = job.location;
+            document.getElementById('modal-salary').textContent = job.salary;
+            document.getElementById('modal-type').textContent = job.type;
+            document.getElementById('modal-category').textContent = job.category;
+            document.getElementById('modal-posted').textContent = job.posted;
+            document.getElementById('modal-description').textContent = job.description;
+            document.getElementById('apply-job-id').value = job.id;
+
+            // Requirements List
+            document.getElementById('modal-requirements').innerHTML = job.requirements
+                .map(req => `<li>${req}</li>`)
+                .join('');
+
+            // Benefits Pills
+            document.getElementById('modal-benefits').innerHTML = (job.benefits || ["Flexible Hours", "Health Coverage", "Paid Time Off"])
+                .map(ben => `<span class="px-3 py-1 rounded-lg text-xs font-medium bg-indigo-50/80 text-indigo-700 border border-indigo-100">${ben}</span>`)
+                .join('');
+
+            // Toggle Form vs Confirmation State
+            const appliedBadge = document.getElementById('modal-applied-badge');
+            const applyForm = document.getElementById('apply-form');
+            const applyConfirmation = document.getElementById('apply-confirmation');
+
+            if (isApplied) {
+                appliedBadge.classList.remove('hidden');
+                applyForm.classList.add('hidden');
+                applyConfirmation.classList.remove('hidden');
+            } else {
+                appliedBadge.classList.add('hidden');
+                applyForm.reset();
+                document.getElementById('resume-filename').textContent = 'Choose file to upload...';
+                applyForm.classList.remove('hidden');
+                applyConfirmation.classList.add('hidden');
+            }
+
+            const modal = document.getElementById('job-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeJobModal() {
+            const modal = document.getElementById('job-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = '';
+        }
+
+        function updateFileName(input) {
+            const label = document.getElementById('resume-filename');
+            if (input.files && input.files.length > 0) {
+                label.textContent = input.files[0].name;
+                label.classList.remove('text-slate-500');
+                label.classList.add('text-slate-900', 'font-medium');
+            }
+        }
+
+        function handleApplicationSubmit(e) {
+            e.preventDefault();
+            const jobId = parseInt(document.getElementById('apply-job-id').value, 10);
+            const name = document.getElementById('applicant-name').value.trim();
+
+            if (!appliedJobIds.includes(jobId)) {
+                appliedJobIds.push(jobId);
+                localStorage.setItem('jobkhuji_applied', JSON.stringify(appliedJobIds));
+            }
+
+            updateCounters();
+            renderJobs();
+
+            // Switch UI inside modal to instant confirmation
+            document.getElementById('apply-form').classList.add('hidden');
+            document.getElementById('apply-confirmation').classList.remove('hidden');
+            document.getElementById('modal-applied-badge').classList.remove('hidden');
+
+            showToast(`Application submitted! Best of luck, ${name}!`, 'success');
+        }
+
+        // =====================================================================
+        // POST A JOB MODAL LOGIC
+        // =====================================================================
+        function openPostJobModal() {
+            document.getElementById('post-job-form').reset();
+            const modal = document.getElementById('post-job-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closePostJobModal() {
+            const modal = document.getElementById('post-job-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = '';
+        }
+
+        function handlePostJobSubmit(e) {
+            e.preventDefault();
+
+            const title = document.getElementById('post-title').value.trim();
+            const company = document.getElementById('post-company').value.trim();
+            const category = document.getElementById('post-category').value;
+            const type = document.getElementById('post-type').value;
+            const location = document.getElementById('post-location').value.trim();
+            const salary = document.getElementById('post-salary').value.trim();
+            const tagsRaw = document.getElementById('post-tags').value;
+            const description = document.getElementById('post-description').value.trim();
+            const reqsRaw = document.getElementById('post-requirements').value.trim();
+
+            // Generate company initials & random brand color
+            const words = company.split(' ');
+            const initials = words.length > 1 
+                ? (words[0][0] + words[1][0]).toUpperCase() 
+                : company.slice(0, 2).toUpperCase();
+
+            const colors = ['bg-indigo-600', 'bg-emerald-600', 'bg-rose-500', 'bg-amber-500', 'bg-sky-600', 'bg-violet-600'];
+            const logoBg = colors[Math.floor(Math.random() * colors.length)];
+
+            const tags = tagsRaw.split(',').map(t => t.trim()).filter(Boolean);
+            const requirements = reqsRaw 
+                ? reqsRaw.split('\n').map(r => r.trim()).filter(Boolean)
+                : ["Relevant industry experience", "Strong problem-solving and teamwork skills"];
+
+            const newJob = {
+                id: Date.now(),
+                title,
+                company,
+                logoBg,
+                initials,
+                location,
+                type,
+                category,
+                salary,
+                posted: "Just now",
+                tags: tags.length ? tags : [category],
+                description,
+                requirements,
+                benefits: ["Competitive Compensation", "Flexible Work Culture", "Career Growth"]
+            };
+
+            // Add to top of feed
+            jobsData.unshift(newJob);
+
+            closePostJobModal();
+            switchView('all');
+            showToast(`"${title}" at ${company} is now live!`, 'success');
+        }
+
+        // =====================================================================
+        // CUSTOM TOAST NOTIFICATION SYSTEM (NO ALERT() USED)
+        // =====================================================================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const icon = type === 'success' 
+                ? '<i class="fa-solid fa-circle-check text-emerald-400"></i>' 
+                : '<i class="fa-solid fa-circle-info text-indigo-400"></i>';
+
+            toast.className = "pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl bg-slate-900 text-white text-xs font-medium shadow-xl border border-slate-700/80 transform transition-all duration-300 translate-y-2 opacity-0";
+            toast.innerHTML = `${icon}<span>${message}</span>`;
+
+            container.appendChild(toast);
+
+            // Trigger entrance animation
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            // Auto remove after 3.2 seconds
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+    </script>
+</body>
+</html>
